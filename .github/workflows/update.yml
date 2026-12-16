@@ -1,0 +1,40 @@
+
+name: Daily Fragrance Price Check
+
+on:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-sales:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requirements
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: Check fragrance prices
+        run: python tracker.py
+
+      - name: Save updated price history
+        run: |
+          git config user.name "Fragrance Price Bot"
+          git config user.email "actions@github.com"
+          git add sales.json history.json
+          git diff --cached --quiet || (
+            git commit -m "Update fragrance prices" &&
+            git push
+          )
